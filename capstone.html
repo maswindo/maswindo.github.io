@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Capstone: GenAI Assistant | Mason Hotaling</title>
     <link rel="stylesheet" href="style.css" />
-    <!-- Library to render GitHub Markdown cleanly -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
         .readme-container {
@@ -15,18 +14,36 @@
             border-radius: 8px;
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(128, 128, 128, 0.25);
-            line-height: 1.6;
+            line-height: 1.65;
             overflow-wrap: break-word;
         }
         .readme-container img {
             max-width: 100%;
             height: auto;
+            border-radius: 6px;
         }
         .readme-container pre {
             overflow-x: auto;
             padding: 12px;
             border-radius: 6px;
-            background: rgba(0, 0, 0, 0.15);
+            background: rgba(0, 0, 0, 0.2);
+        }
+        .readme-container code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+        .video-wrapper video,
+        .video-wrapper iframe {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border: 0;
+            display: block;
         }
         .nav-buttons {
             display: flex;
@@ -35,56 +52,135 @@
             flex-wrap: wrap;
             margin: 20px 0;
         }
+        .status-note {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 12px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <header style="text-align: center; margin-bottom: 20px;">
             <h1>🤖 Capstone: GenAI Assistant</h1>
-            <p>Project Overview & Documentation</p>
+            <p>Project Overview, Demo &amp; Documentation</p>
             <div class="nav-buttons">
-                <a href="https://github.com/maswindo/GenAIAssistant" target="_blank" class="button">Open GitHub Repo ↗</a>
+                <a href="https://github.com/maswindo/GenAIAssistant" target="_blank" rel="noopener noreferrer" class="button">Open GitHub Repo ↗</a>
                 <a href="index.html" class="button">← Back to Portfolio</a>
             </div>
         </header>
 
-        <section class="project">
-            <div id="readme-content" class="readme-container">
-                <p>Loading project README from GitHub...</p>
+        <!-- Optional Video Demo Section (uncomment whichever source you use) -->
+        <section class="project" id="video-section">
+            <h2>🎥 Capstone Demo Video</h2>
+                <div class="video-wrapper">
+                    <iframe
+                    src="https://www.youtube.com/embed/RsOVTATSfYU"
+                    title="GenAI Assistant Demo"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+                </iframe>
             </div>
         </section>
 
+        <section class="project">
+            <h2>📄 Repository README</h2>
+            <div id="readme-content" class="readme-container">
+                <p>Loading README from GitHub...</p>
+            </div>
+            <p class="status-note" id="readme-source"></p>
+        </section>
+
         <footer>
-            <p>📫 Contact: <a href="mailto:masonhotalingcs@gmail.com">masonhotalingcs@gmail.com</a> | <a href="https://github.com/maswindo" target="_blank">GitHub</a></p>
+            <p>📫 Contact: <a href="mailto:masonhotalingcs@gmail.com">masonhotalingcs@gmail.com</a> | <a href="https://github.com/maswindo" target="_blank" rel="noopener noreferrer">GitHub</a></p>
         </footer>
     </div>
 
     <script>
-        // Fetches the README from the main branch (falls back to master if needed)
+        const REPO_OWNER = 'maswindo';
+        const REPO_NAME = 'GenAIAssistant';
+        const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
+
+        function decodeBase64Utf8(base64) {
+            const binary = atob(base64.replace(/\n/g, ''));
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return new TextDecoder('utf-8').decode(bytes);
+        }
+
+        function fixRelativeUrls(container, branch) {
+            const rawBase = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${branch}/`;
+            const blobBase = `${REPO_URL}/blob/${branch}/`;
+
+            container.querySelectorAll('img').forEach((img) => {
+                const src = img.getAttribute('src');
+                if (src && !/^https?:\/\//i.test(src) && !src.startsWith('data:')) {
+                    img.src = rawBase + src.replace(/^\/+/, '');
+                }
+            });
+
+            container.querySelectorAll('a').forEach((a) => {
+                const href = a.getAttribute('href');
+                if (href && !/^https?:\/\//i.test(href) && !href.startsWith('#') && !href.startsWith('mailto:')) {
+                    a.href = blobBase + href.replace(/^\/+/, '');
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                }
+            });
+        }
+
         async function loadReadme() {
             const readmeEl = document.getElementById('readme-content');
-            const urls = [
-                'https://raw.githubusercontent.com/maswindo/GenAIAssistant/main/README.md',
-                'https://raw.githubusercontent.com/maswindo/GenAIAssistant/master/README.md'
-            ];
+            const sourceEl = document.getElementById('readme-source');
 
-            for (const url of urls) {
+            // 1. Try GitHub REST API first (handles default branch automatically)
+            try {
+                const apiRes = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/readme`);
+                if (apiRes.ok) {
+                    const data = await apiRes.json();
+                    const markdown = decodeBase64Utf8(data.content);
+                    const branchMatch = data.html_url && data.html_url.match(/\/blob\/([^/]+)\//);
+                    const branch = branchMatch ? branchMatch[1] : 'main';
+
+                    readmeEl.innerHTML = marked.parse(markdown);
+                    fixRelativeUrls(readmeEl, branch);
+                    sourceEl.innerHTML = `Synced from <a href="${data.html_url}" target="_blank" rel="noopener noreferrer">GitHub README</a>.`;
+                    return;
+                }
+            } catch (_) {
+                // Fall back to raw URLs
+            }
+
+            // 2. Fallback to raw.githubusercontent.com
+            const branches = ['main', 'master'];
+            for (const branch of branches) {
                 try {
-                    const response = await fetch(url);
-                    if (response.ok) {
-                        const markdown = await response.text();
+                    const url = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${branch}/README.md`;
+                    const res = await fetch(url);
+                    if (res.ok) {
+                        const markdown = await res.text();
                         readmeEl.innerHTML = marked.parse(markdown);
+                        fixRelativeUrls(readmeEl, branch);
+                        sourceEl.innerHTML = `Synced from <code>${branch}</code> branch.`;
                         return;
                     }
-                } catch (err) {
-                    // Continue to fallback URL
+                } catch (_) {
+                    // Try next branch
                 }
             }
 
             readmeEl.innerHTML = `
-                <p>Could not load the README preview automatically. 
-                <a href="https://github.com/maswindo/GenAIAssistant" target="_blank">Click here to view the repository on GitHub.</a></p>
+                <p>Unable to load the README automatically (the repository may be private or rate-limited).</p>
+                <p><a href="${REPO_URL}" target="_blank" rel="noopener noreferrer" class="button">View GenAIAssistant on GitHub ↗</a></p>
             `;
+        }
+
+        // Show video section automatically if a <video> or <iframe> was uncommented
+        const videoSection = document.getElementById('video-section');
+        if (videoSection.querySelector('video, iframe')) {
+            videoSection.style.display = 'block';
         }
 
         loadReadme();
