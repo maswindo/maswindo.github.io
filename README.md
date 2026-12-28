@@ -6,6 +6,7 @@ Hi, I'm Mason — a Computer Science graduate with a passion for automation, ana
 🎯 Focused on making data-driven operations smoother, faster, and more insightful  
 
 ## 📁 Featured Projects
+- [🤖 Capstone: GenAI Assistant](https://github.com/maswindo/GenAIAssistant)
 - [📊 Tableau: Intel Energy Dashboard](IntelTableau.html)
 - [📈 Excel: Grammy Awards Analysis](excel_project.html)
 
