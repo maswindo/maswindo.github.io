@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Capstone: GenAI Assistant | Mason Hotaling</title>
+    <link rel="stylesheet" href="style.css" />
+    <!-- Library to render GitHub Markdown cleanly -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        .readme-container {
+            text-align: left;
+            padding: 25px;
+            margin-top: 20px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            line-height: 1.6;
+            overflow-wrap: break-word;
+        }
+        .readme-container img {
+            max-width: 100%;
+            height: auto;
+        }
+        .readme-container pre {
+            overflow-x: auto;
+            padding: 12px;
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.15);
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header style="text-align: center; margin-bottom: 20px;">
+            <h1>🤖 Capstone: GenAI Assistant</h1>
+            <p>Project Overview & Documentation</p>
+            <div class="nav-buttons">
+                <a href="https://github.com/maswindo/GenAIAssistant" target="_blank" class="button">Open GitHub Repo ↗</a>
+                <a href="index.html" class="button">← Back to Portfolio</a>
+            </div>
+        </header>
+
+        <section class="project">
+            <div id="readme-content" class="readme-container">
+                <p>Loading project README from GitHub...</p>
+            </div>
+        </section>
+
+        <footer>
+            <p>📫 Contact: <a href="mailto:masonhotalingcs@gmail.com">masonhotalingcs@gmail.com</a> | <a href="https://github.com/maswindo" target="_blank">GitHub</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // Fetches the README from the main branch (falls back to master if needed)
+        async function loadReadme() {
+            const readmeEl = document.getElementById('readme-content');
+            const urls = [
+                'https://raw.githubusercontent.com/maswindo/GenAIAssistant/main/README.md',
+                'https://raw.githubusercontent.com/maswindo/GenAIAssistant/master/README.md'
+            ];
+
+            for (const url of urls) {
+                try {
+                    const response = await fetch(url);
+                    if (response.ok) {
+                        const markdown = await response.text();
+                        readmeEl.innerHTML = marked.parse(markdown);
+                        return;
+                    }
+                } catch (err) {
+                    // Continue to fallback URL
+                }
+            }
+
+            readmeEl.innerHTML = `
+                <p>Could not load the README preview automatically. 
+                <a href="https://github.com/maswindo/GenAIAssistant" target="_blank">Click here to view the repository on GitHub.</a></p>
+            `;
+        }
+
+        loadReadme();
+    </script>
+</body>
+</html>
