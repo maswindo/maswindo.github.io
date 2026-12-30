@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NYSDOT Bridge Risk Analysis | Mason Hotaling</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div class="container">
+        <header style="margin-bottom: 30px;">
+            <p><a href="index.html">&larr; Back to Portfolio</a></p>
+            <h1>NYSDOT: Bridge Conditions &amp; Traffic Exposure Analysis</h1>
+            <p>SQLite • SQL (CTEs &amp; Window Functions) • Python • Excel • Tableau Public</p>
+            <p style="margin-top: 16px;">
+                <a href="https://public.tableau.com/views/NYSDOTBridgeRiskTrafficExposure/NYSDOTBridgeConditionsTrafficExposureOct2026AADT20102019?:language=en-US&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link" target="_blank" class="button">Live Tableau Dashboard</a>
+                <a href="https://github.com/maswindo/nysdot-bridge-project" target="_blank" class="button">GitHub Repo</a>
+                <a href="https://github.com/maswindo/nysdot-bridge-project/blob/main/docs/executive_brief.pdf" target="_blank" class="button">Executive Brief (PDF)</a>
+                <a href="https://github.com/maswindo/nysdot-bridge-project/blob/main/excel/nysdot_risk_summary.xlsx" target="_blank" class="button">Excel Scorecard</a>
+            </p>
+        </header>
+
+        <section class="project">
+            <h2>Project Overview</h2>
+            <p>
+                Built an end-to-end public-sector analytics pipeline combining two Open Data NY datasets—<strong>Bridge Conditions</strong>
+                (17,689 records, updated Oct 2026) and <strong>Annual Average Daily Traffic (AADT)</strong> (603,210 records, scoped to 2010–2019;
+                143,220 flagged on bridge segments)—to score where poor-condition bridges intersect with the heaviest daily traffic exposure.
+            </p>
+        </section>
+
+        <section class="project">
+            <h2>Key Findings</h2>
+            <ul>
+                <li><strong>1,791 of 17,689 bridges (10.1%)</strong> are rated in <strong>Poor</strong> condition under FHWA criteria.</li>
+                <li><strong>Local bridges drive the backlog:</strong> Locally owned bridges account for <strong>969 of 1,791 poor bridges (54.1%)</strong> with an <strong>11.2% poor rate</strong> (969 / 8,655), compared with <strong>8.6%</strong> for State-owned bridges (670 / 7,787).</li>
+                <li><strong>Top 3 Counties by Daily Risk Exposure Index:</strong> Westchester (<strong>1,654.7</strong> — 96 poor, 17,236 avg AADT), Queens (<strong>1,622.7</strong> — 52 poor, 31,206 avg AADT), and Monroe (<strong>1,509.7</strong> — 104 poor, 14,517 avg AADT).</li>
+                <li><strong>Balanced-panel traffic trend (2010–2019):</strong> Mean bridge-segment AADT rose <strong>+157.8 vehicles/day per year</strong> across 83 continuously counted stations (2018–2019 holdout MAPE: 10.51%).</li>
+            </ul>
+        </section>
+
+        <section class="project">
+            <h2>Data Cleaning &amp; Engineering Fixes</h2>
+            <ul>
+                <li><strong>Comma-formatted strings in numeric fields:</strong> Stripped commas before casting (<code>CAST(REPLACE([count], ',', '') AS REAL)</code>) to prevent SQLite from truncating values like <code>'81,839'</code> to <code>81</code>.</li>
+                <li><strong>Municipality join normalization (0.0% → 87.4% match rate):</strong> Stripped <code>(City)</code>, <code>(Town)</code>, and <code>(Village)</code> suffixes from Bridge Conditions to match <strong>1,115 / 1,276 municipalities</strong>.</li>
+                <li><strong>SQL query optimization:</strong> Pre-aggregated both tables inside CTEs before joining, eliminating an unindexed cross-table scan and dropping runtime to under 2 seconds.</li>
+                <li><strong>Data-integrity audit:</strong> Flagged 3 duplicate Bridge Identification Numbers (<code>BIN</code>s), including <code>BIN 5009929</code> (Oneida County / Whitesboro, NYS Thruway Authority, built 1954), which appears twice with conflicting <code>poor_status</code> values (<code>N</code> and <code>Y</code>).</li>
+            </ul>
+        </section>
+
+        <section class="project">
+            <h2>Interactive Dashboard</h2>
+            <p>
+                View the full interactive dashboard on
+                <a href="PASTE_YOUR_TABLEAU_URL_HERE" target="_blank">Tableau Public</a>.
+            </p>
+            <!-- Optional: if you want the live chart box directly on this page, paste Tableau's Embed Code right here! -->
+        </section>
+
+        <footer>
+            <p>📫 Contact: <a href="mailto:masonhotalingcs@gmail.com">masonhotalingcs@gmail.com</a> | <a href="https://github.com/maswindo" target="_blank">GitHub</a></p>
+        </footer>
+    </div>
+</body>
+</html>
